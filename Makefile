@@ -63,4 +63,4 @@ docs: update-badges
 	@echo "Gerando documentação com terraform-docs..."
 	terraform-docs .
 	@printf "\n" >> README.md
-	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform-docs markdown table . && printf "\n" >> README.md && cd -; fi
+	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform-docs markdown table --output-file README.md . && printf "\n" >> README.md && cd -; fi

@@ -1,4 +1,4 @@
-# variables.tf (Versão Aprimorada - MGC Provider 0.56.0)
+# variables.tf (MGC Provider >= 0.56.0)
 
 variable "create" {
   description = "Controls if the security group and its rules should be created."
@@ -28,36 +28,36 @@ variable "disable_default_rules" {
 }
 
 variable "rules" {
-  description = "Lista de objetos representando as regras de segurança. Campos egress, ipv e protocol possuem valores padrão. Portas são opcionais para permitir protocolos como ICMP ou ALL."
+  description = "List of objects representing security group rules. Egress, ipv and protocol fields have default values. Ports are optional to support protocols such as ICMP or ALL."
 
   type = list(object({
     description = optional(string)
-    egress      = optional(bool, false)   # Default para Ingress
-    ipv         = optional(number, 4)     # Default para IPv4
-    port_min    = optional(number)        # Opcional para protocolos como ICMP ou ALL
-    port_max    = optional(number)        # Opcional para protocolos como ICMP ou ALL
-    protocol    = optional(string, "tcp") # Default para TCP
+    egress      = optional(bool, false)   # Default: Ingress
+    ipv         = optional(number, 4)     # Default: IPv4
+    port_min    = optional(number)        # Optional for protocols like ICMP or ALL
+    port_max    = optional(number)        # Optional for protocols like ICMP or ALL
+    protocol    = optional(string, "tcp") # Default: TCP
     cidr        = string
   }))
   default = []
 
-  # 1. Validação de Versão de IP
+  # 1. IP Version Validation
   validation {
     condition = alltrue([
       for r in var.rules : contains([4, 6], r.ipv)
     ])
-    error_message = "O atributo 'ipv' deve ser obrigatoriamente 4 ou 6."
+    error_message = "The 'ipv' attribute must be either 4 or 6."
   }
 
-  # 2. Validação de Protocolo (Case Insensitive)
+  # 2. Protocol Validation (Case Insensitive)
   validation {
     condition = alltrue([
       for r in var.rules : contains(["tcp", "udp", "icmp", "all"], lower(r.protocol))
     ])
-    error_message = "O protocolo deve ser 'tcp', 'udp', 'icmp' ou 'all'."
+    error_message = "Protocol must be 'tcp', 'udp', 'icmp', or 'all'."
   }
 
-  # 3. Validação de Consistência de Portas e Obrigatoriedade para TCP/UDP
+  # 3. Port Consistency Validation and Requirement for TCP/UDP
   validation {
     condition = alltrue([
       for r in var.rules : (
@@ -74,20 +74,20 @@ variable "rules" {
         )
       )
     ])
-    error_message = "Para protocolos 'tcp' e 'udp', 'port_min' e 'port_max' são obrigatórios no intervalo 0-65535. Para 'icmp' ou 'all', as portas são opcionais."
+    error_message = "For 'tcp' and 'udp' protocols, 'port_min' and 'port_max' are required and must be within 0-65535. For 'icmp' or 'all', ports are optional."
   }
 
-  # 4. Validação Básica de Formato CIDR
+  # 4. CIDR Format Validation
   validation {
     condition = alltrue([
       for r in var.rules : can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}/[0-9]{1,2}$|^([a-fA-F0-9:]+)/[0-9]{1,3}$", r.cidr))
     ])
-    error_message = "O campo 'cidr' deve estar em um formato válido (ex: 0.0.0.0/0 ou 2001:db8::/32)."
+    error_message = "The 'cidr' field must be in a valid CIDR format (e.g., 0.0.0.0/0 or 2001:db8::/32)."
   }
 }
 
 variable "interface_attachments" {
-  description = "Lista opcional de IDs de interfaces de rede (VPC ou VM) para associar a este Security Group via mgc_network_security_groups_attach."
+  description = "Optional list of network interface IDs (VPC or VM) to associate with this Security Group via mgc_network_security_groups_attach."
   type        = list(string)
   default     = []
 }
