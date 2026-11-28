@@ -16,6 +16,19 @@ All notable changes to this project will be documented in this file.
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/compare/v2.0.1...v2.1.0) (2026-11-28)
+
+### Features
+
+* **provider:** upgrade MagaluCloud/mgc provider requirement to `>= 0.56.0` sem breaking changes
+* **security-group:** suporte ao novo atributo `disable_default_rules` para desativar regras padrão de saída
+* **attachments:** inclusão do recurso `mgc_network_security_groups_attach` e variável `interface_attachments` para vincular interfaces de rede diretamente
+* **rules:** flexibilização dos atributos `port_min` e `port_max` como opcionais para protocolos como `icmp` e `all`, mantendo compatibilidade de chave no state
+* **tests:** implementação de suíte automatizada com `terraform test` cobrindo validações e planejamento via `mock_provider`
+* **ci:** workflow com Gemini Code Assist para revisão técnica automatizada e segura em Pull Requests
+* **ci:** aprimoramento no workflow do Telegram com formatação elegante em HTML e uso de `TELEGRAM_TO`
+* **docs:** automação de badges dinâmicos via target `update-badges` no Makefile espelhando padrão do ecossistema
+
 ## [2.0.1] - 2026-05-20
 
 📦 Novidades da Release
