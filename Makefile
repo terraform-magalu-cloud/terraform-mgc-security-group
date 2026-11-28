@@ -68,6 +68,6 @@ update-badges:
 docs: update-badges
 	@echo "Gerando documentação com terraform-docs..."
 	terraform-docs .
-	@printf "\n" >> README.md
-	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform-docs markdown table --output-file README.md . && printf "\n" >> README.md && cd -; fi
-	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform-docs markdown table --output-file README.md . && printf "\n" >> README.md && cd -; fi
+	@python3 -c 'for p in ["README.md"]: (lambda f: f.write(b"\n") if not open(p, "rb").read().endswith(b"\n") else None)(open(p, "ab"))'
+	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform-docs markdown table --output-file README.md . && cd -; fi
+	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform-docs markdown table --output-file README.md . && cd -; fi
