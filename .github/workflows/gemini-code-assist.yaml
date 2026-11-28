@@ -112,16 +112,16 @@ jobs:
           # Sanitizar o diff: remover qualquer menção acidental a chaves, senhas ou tokens
           sanitized_diff = re.sub(r'(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*["\']?[a-zA-Z0-9_\-\.]{8,}["\']?', r'\1: [REDACTED]', diff_output)
 
-          # Truncar o diff para evitar estouro de tokens
-          if len(sanitized_diff) > 25000:
-              sanitized_diff = sanitized_diff[:25000] + "\n... [diff truncado para revisão]"
+          # Limitar o diff para evitar requisições pesadas que causem timeout
+          if len(sanitized_diff) > 12000:
+              sanitized_diff = sanitized_diff[:12000] + "\n... [diff truncado para revisão]"
 
           system_instruction = (
               "Você é o Gemini Code Assist atuando como revisor de código para um módulo Terraform do Magalu Cloud (MGC).\n"
               "DIRETRIZES DE SEGURANÇA E PRIVACIDADE ESTRATÉGICA:\n"
               "- NÃO exponha, cite ou especule sobre arquiteturas internas sensíveis, credenciais, segredos, estratégias empresariais ou dados confidenciais.\n"
               "- Concentre-se estritamente em: qualidade do código Terraform/HCL, boas práticas (Clean Code, TFLint), compatibilidade sem breaking changes, tratamento de erros e segurança das regras de rede (ex: portas abertas desnecessárias).\n"
-              "- Forneça feedback objetivo, pontual e construtivo em português."
+              "- Forneça feedback objetivo, pontual e conciso em português."
           )
 
           prompt = (
@@ -142,9 +142,26 @@ jobs:
               }
           }
 
-          resp = requests.post(url, headers=headers, json=payload, timeout=60)
-          if resp.status_code != 200:
-              print(f"Erro ao chamar Gemini API: {resp.status_code} - {resp.text}")
+          resp = None
+          for attempt in range(1, 4):
+              try:
+                  print(f"Enviando diff para o Gemini ({attempt}/3)...")
+                  resp = requests.post(url, headers=headers, json=payload, timeout=120)
+                  break
+              except requests.exceptions.Timeout:
+                  print(f"Timeout na tentativa {attempt}/3.")
+                  if attempt == 3:
+                      print("Aviso: Limite de tempo excedido na comunicação com a API do Gemini. Prosseguindo sem quebrar o workflow.")
+                      exit(0)
+              except Exception as req_err:
+                  print(f"Erro de conexão ({attempt}/3): {req_err}")
+                  if attempt == 3:
+                      exit(0)
+
+          if resp is None or resp.status_code != 200:
+              status = resp.status_code if resp else "Sem resposta"
+              err_text = resp.text if resp else ""
+              print(f"Aviso: Erro ao chamar Gemini API ({status}): {err_text}")
               exit(0)
 
           result = resp.json()
