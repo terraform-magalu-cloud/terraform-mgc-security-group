@@ -1,3 +1,16 @@
+## [2.1.0](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/compare/v2.0.0...v2.1.0) (2026-11-28)
+
+### Features
+
+* add workflow_dispatch trigger to Gemini Code Assist workflow ([d726e43](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/commit/d726e433ed3d6d3a18aa1be24bd13fbf6c6ad045))
+* **provider:** upgrade mgc provider to 0.56.0 with full feature support and automated tests ([771c527](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/commit/771c527fe6399ca9b3ec163914aa29e0d585f9bc))
+
+### Bug Fixes
+
+* **ci:** increase Gemini API timeout to 120s with retries and graceful handling ([6b24965](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/commit/6b24965094a56b3671c2103eec5bfcc0b6daacbf))
+* **ci:** update Gemini model to gemini-3.8-flash in review workflow ([0780434](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/commit/0780434e20e069560d298cb4a409d2ec3d6635fa))
+* **makefile:** fix end-of-file newline handling across root and example readmes ([147b4ef](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/commit/147b4ef5bc041a6b1f785f1fb18ee81528874ce7))
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
