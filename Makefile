@@ -4,9 +4,10 @@
 export MGC_API_KEY ?= 00000000-0000-4000-8000-000000000000
 
 # Define o diretório onde os comandos do terraform serão executados.
-# Padrão: examples/ (comum para testar módulos)
-# Uso: make plan DIR=./caminho/do/exemplo
-DIR ?= examples/
+# Padrões: examples/default e examples/complete
+# Uso: make plan DIR=./examples/default
+DIR ?= examples/default
+DIR2 ?= examples/complete
 
 # Argumentos adicionais para terraform plan/apply (mocka api_key se não estiver definida via tfvars)
 TF_ARGS ?= -var="api_key=$(MGC_API_KEY)"
@@ -14,21 +15,25 @@ TF_ARGS ?= -var="api_key=$(MGC_API_KEY)"
 all: docs fmt pre-commit init validate test plan
 
 init:
-	@echo "Inicializando Terraform em $(DIR)..."
+	@echo "Inicializando Terraform no módulo raiz e exemplos..."
 	terraform init -upgrade
-	cd $(DIR) && terraform init -upgrade && cd -
+	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform init -upgrade && cd -; fi
+	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform init -upgrade && cd -; fi
 
 plan:
-	@echo "Gerando plano de execução em $(DIR)..."
-	cd $(DIR) && terraform plan $(TF_ARGS) && cd -
+	@echo "Gerando plano de execução nos exemplos..."
+	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform plan $(TF_ARGS) && cd -; fi
+	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform plan $(TF_ARGS) && cd -; fi
 
 apply:
-	@echo "Aplicando mudanças em $(DIR)..."
-	cd $(DIR) && terraform apply -auto-approve && cd -
+	@echo "Aplicando mudanças nos exemplos..."
+	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform apply $(TF_ARGS) && cd -; fi
+	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform apply $(TF_ARGS) && cd -; fi
 
 destroy:
 	@echo "Destruindo recursos em $(DIR)..."
-	cd $(DIR) && terraform destroy -auto-approve && cd -
+	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform destroy -auto-approve $(TF_ARGS) && cd -; fi
+	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform destroy -auto-approve $(TF_ARGS) && cd -; fi
 
 fmt:
 	@echo "Formatando arquivos Terraform recursivamente..."
@@ -37,7 +42,8 @@ fmt:
 validate:
 	@echo "Validando configuração..."
 	terraform validate
-	cd $(DIR) && terraform validate && cd -
+	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform validate && cd -; fi
+	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform validate && cd -; fi
 
 test:
 	@echo "Executando suíte de testes automatizados do Terraform..."
@@ -64,3 +70,4 @@ docs: update-badges
 	terraform-docs .
 	@printf "\n" >> README.md
 	@if [ -d "$(DIR)" ]; then cd $(DIR) && terraform-docs markdown table --output-file README.md . && printf "\n" >> README.md && cd -; fi
+	@if [ -d "$(DIR2)" ]; then cd $(DIR2) && terraform-docs markdown table --output-file README.md . && printf "\n" >> README.md && cd -; fi
