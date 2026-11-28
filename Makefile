@@ -58,7 +58,7 @@ clean:
 	find . -type f -name "*.terraform.lock.hcl" -delete
 
 pre-commit:
-	@echo "Executando pre-commit hooks..."
+	@echo "Executando pre-commit hooks (ignorando exemplos incorretos/antipatterns)..."
 	pre-commit run --all-files
 
 update-badges:

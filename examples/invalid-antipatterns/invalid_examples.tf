@@ -29,8 +29,8 @@ module "invalid_tcp_missing_ports" {
     {
       description = "TCP sem portas"
       # ❌ INCORRETO: Omitir port_min e port_max para protocolo TCP
-      protocol    = "tcp"
-      cidr        = "0.0.0.0/0"
+      protocol = "tcp"
+      cidr     = "0.0.0.0/0"
     }
   ]
 }
@@ -48,9 +48,9 @@ module "invalid_port_range_inverted" {
       description = "Portas invertidas"
       protocol    = "tcp"
       # ❌ INCORRETO: Porta mínima maior que a máxima
-      port_min    = 443
-      port_max    = 80
-      cidr        = "0.0.0.0/0"
+      port_min = 443
+      port_max = 80
+      cidr     = "0.0.0.0/0"
     }
   ]
 }
@@ -68,9 +68,9 @@ module "invalid_port_out_of_bounds" {
       description = "Porta inválida"
       protocol    = "tcp"
       # ❌ INCORRETO: Porta 70000 não existe no padrão TCP/IP
-      port_min    = 70000
-      port_max    = 70000
-      cidr        = "0.0.0.0/0"
+      port_min = 70000
+      port_max = 70000
+      cidr     = "0.0.0.0/0"
     }
   ]
 }
@@ -87,11 +87,11 @@ module "invalid_ip_version" {
     {
       description = "Versão IP inválida"
       # ❌ INCORRETO: ipv deve ser 4 ou 6
-      ipv         = 5
-      protocol    = "tcp"
-      port_min    = 80
-      port_max    = 80
-      cidr        = "0.0.0.0/0"
+      ipv      = 5
+      protocol = "tcp"
+      port_min = 80
+      port_max = 80
+      cidr     = "0.0.0.0/0"
     }
   ]
 }
@@ -111,7 +111,7 @@ module "invalid_cidr_format" {
       port_min    = 80
       port_max    = 80
       # ❌ INCORRETO: 999.999... não é um IP nem CIDR válido
-      cidr        = "999.999.999.999/99"
+      cidr = "999.999.999.999/99"
     }
   ]
 }
@@ -128,10 +128,10 @@ module "invalid_protocol" {
     {
       description = "Protocolo não suportado"
       # ❌ INCORRETO: Protocolos como 'ftp', 'sctp' etc. não são aceitos
-      protocol    = "ftp"
-      port_min    = 21
-      port_max    = 21
-      cidr        = "0.0.0.0/0"
+      protocol = "ftp"
+      port_min = 21
+      port_max = 21
+      cidr     = "0.0.0.0/0"
     }
   ]
 }
@@ -179,7 +179,7 @@ module "insecure_ssh_world_exposed" {
       port_min    = 22
       port_max    = 22
       # ❌ INCORRETO: Nunca exponha SSH para 0.0.0.0/0; restrinja à sua VPN/IP corporativo
-      cidr        = "0.0.0.0/0"
+      cidr = "0.0.0.0/0"
     }
   ]
 }

@@ -1,4 +1,6 @@
 # .pre-commit-config.yaml
+exclude: "^examples/invalid-antipatterns/.*"
+
 repos:
   # Repositório para hooks genéricos do pre-commit
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -18,12 +20,15 @@ repos:
     rev: v1.96.1
     hooks:
       - id: terraform_fmt
+        exclude: "^examples/invalid-antipatterns/.*"
       - id: terraform_docs
+        files: "^(main\\.tf|variables\\.tf|outputs\\.tf|version\\.tf|README\\.md)$"
         args:
           - '--args=--lockfile=false'
           - --args=--config=.terraform-docs.yml
           - --args=--output-mode=replace
       - id: terraform_tflint
+        exclude: "^examples/invalid-antipatterns/.*"
         args:
           - '--args=--only=terraform_deprecated_interpolation'
           - '--args=--only=terraform_deprecated_index'
@@ -40,3 +45,4 @@ repos:
           - '--args=--only=terraform_workspace_remote'
           - '--args=--only=terraform_unused_required_providers'
       - id: terraform_validate
+        exclude: "^examples/invalid-antipatterns/.*"
