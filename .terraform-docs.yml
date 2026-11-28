@@ -7,6 +7,7 @@ output:
   template: |-
     {{ .Content }}
 
+
 sort:
   enabled: true
   by: required

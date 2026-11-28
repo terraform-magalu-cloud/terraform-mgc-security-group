@@ -1,0 +1,147 @@
+name: Gemini Code Assist Review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  assign-reviewer:
+    name: Request Gemini Code Assist as Reviewer
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: Add gemini-code-assist as PR reviewer
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              // Tenta solicitar revisão formal ao bot oficial do Gemini Code Assist
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+                reviewers: ['gemini-code-assist', 'gemini-code-assist[bot]']
+              });
+              console.log('Gemini Code Assist atribuído com sucesso como revisor.');
+            } catch (error) {
+              console.log('Nota: Não foi possível atribuir diretamente via requestReviewers (comum se for GitHub App ou sem permissão de membro):', error.message);
+            }
+
+  automated-review:
+    name: Gemini Automated Code Review
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Analyze PR Diff with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "GEMINI_API_KEY não configurada nos secrets. Apenas o pedido de revisão via GitHub App foi executado."
+            exit 0
+          fi
+
+          python3 -m pip install requests
+
+          python3 - << 'EOF'
+          import os
+          import json
+          import subprocess
+          import requests
+          import re
+
+          api_key = os.environ.get("GEMINI_API_KEY")
+          gh_token = os.environ.get("GITHUB_TOKEN")
+          pr_number = os.environ.get("PR_NUMBER")
+          repo = os.environ.get("REPO")
+          base_ref = os.environ.get("BASE_REF")
+          head_ref = os.environ.get("HEAD_REF")
+
+          # Obter diff apenas de arquivos Terraform e de configuração pública
+          try:
+              diff_cmd = ["git", "diff", f"{base_ref}..{head_ref}", "--", "*.tf", "*.md", "Makefile"]
+              diff_output = subprocess.check_output(diff_cmd, text=True, stderr=subprocess.DEVNULL)
+          except Exception:
+              diff_output = ""
+
+          if not diff_output.strip():
+              print("Nenhuma alteração de código elegível para revisão.")
+              exit(0)
+
+          # Sanitizar o diff: remover qualquer menção acidental a chaves, senhas ou tokens
+          sanitized_diff = re.sub(r'(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*["\']?[a-zA-Z0-9_\-\.]{8,}["\']?', r'\1: [REDACTED]', diff_output)
+
+          # Truncar o diff para evitar estouro de tokens ou envio massivo
+          if len(sanitized_diff) > 25000:
+              sanitized_diff = sanitized_diff[:25000] + "\n... [diff truncado para revisão]"
+
+          system_instruction = (
+              "Você é o Gemini Code Assist atuando como revisor de código para um módulo Terraform do Magalu Cloud (MGC).\n"
+              "DIRETRIZES DE SEGURANÇA E PRIVACIDADE ESTRATÉGICA:\n"
+              "- NÃO exponha, cite ou especule sobre arquiteturas internas sensíveis, credenciais, segredos, estratégias empresariais ou dados confidenciais.\n"
+              "- Concentre-se estritamente em: qualidade do código Terraform/HCL, boas práticas (Clean Code, TFLint), compatibilidade sem breaking changes, tratamento de erros e segurança das regras de rede (ex: portas abertas desnecessárias).\n"
+              "- Forneça feedback objetivo, pontual e construtivo em português."
+          )
+
+          prompt = (
+              f"{system_instruction}\n\n"
+              f"Analise o seguinte diff de Pull Request e faça uma revisão técnica focada em boas práticas de Terraform e segurança:\n\n"
+              f"```diff\n{sanitized_diff}\n```"
+          )
+
+          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+          headers = {"Content-Type": "application/json"}
+          payload = {
+              "contents": [{
+                  "parts": [{"text": prompt}]
+              }],
+              "generationConfig": {
+                  "temperature": 0.2,
+                  "maxOutputTokens": 2048
+              }
+          }
+
+          resp = requests.post(url, headers=headers, json=payload, timeout=60)
+          if resp.status_code != 200:
+              print(f"Erro ao chamar Gemini API: {resp.status_code} - {resp.text}")
+              exit(0)
+
+          result = resp.json()
+          try:
+              review_text = result["candidates"][0]["content"]["parts"][0]["text"]
+          except Exception as e:
+              print(f"Erro ao extrair resposta do modelo: {e}")
+              exit(0)
+
+          comment_body = (
+              "### 🤖 Gemini Code Assist - Revisão de Código\n\n"
+              f"{review_text}\n\n"
+              "---\n"
+              "*Revisão automática gerada com foco em boas práticas de IaC e proteção de dados sensíveis.*"
+          )
+
+          gh_url = f"https://api.github.com/repos/{repo}/issues/{pr_number}/comments"
+          gh_headers = {
+              "Authorization": f"Bearer {gh_token}",
+              "Accept": "application/vnd.github.v3+json"
+          }
+          gh_resp = requests.post(gh_url, headers=gh_headers, json={"body": comment_body})
+          if gh_resp.status_code in (200, 201):
+              print("Comentário de revisão publicado com sucesso.")
+          else:
+              print(f"Erro ao postar comentário no PR: {gh_resp.status_code} - {gh_resp.text}")
+          EOF

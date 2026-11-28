@@ -22,18 +22,18 @@ provider "registry.terraform.io/hashicorp/random" {
 }
 
 provider "registry.terraform.io/magalucloud/mgc" {
-  version     = "0.50.0"
-  constraints = ">= 0.45.0"
+  version     = "0.56.0"
+  constraints = ">= 0.56.0"
   hashes = [
-    "h1:GMZveE11s4+2mutc9UKVig21ebqKVITxqIxC8YV4PNg=",
-    "zh:08a0c0eb154de7adee6d8315a286d1b7a16d05607f97086a22642a0e42374171",
-    "zh:2f7919a32e17bd27f4c79de73ebdc37406309912f38d0f7a39b91fc2919ac038",
-    "zh:31fc3ae87a0dc2a5104f2cbef941ff3dc54bf3ec6a0459776bb7ad984860eab2",
-    "zh:4e6fd5898be81c8787b93ce2ed273b40b8f678b291258ff58358bca1ed54f19d",
-    "zh:5350012bfc6768a438798bbe99c077a20038d41b9e6e91b7ad0ef9d767935813",
+    "h1:hHQRHv+KSZ/sPCVZB9Vpp7yR0cUDd2225HqzzO6Rszw=",
+    "zh:29d53bd25442e104b9f0f16f3a052851b482380e1981b3474621ef89a812c3d7",
+    "zh:4030e933a0f7772cdcbe13acd739a8da10e5bcbc448ed9b0385c44106180e12d",
+    "zh:60165085210596138ca82e1d93e568ced0e25104eb75fe299c53724ffd60fe84",
+    "zh:696fde2fe8f8e7166f69e9aa73df39c868e9ebd62627e1cc00b24ae37b13dd13",
+    "zh:6a0c90dbfd7d25c53172d1d0b1dd90f9e9041fec514548f388dacd34af0b1173",
     "zh:890df766e9b839623b1f0437355032a3c006226a6c200cd911e15ee1a9014e9f",
-    "zh:b7fd0cff1c6ffad2772f61f4bd0e488f593f93ac7251a82b89712fb90f4eb003",
-    "zh:d41a1cacef523e490083b54a4bea2bcf75728271427852908875318f3552fbef",
-    "zh:fd8146f05b5056df93c8386a343794053a354ab4cd39e70b366f084636c2c8e5",
+    "zh:b81d7f9d2d4b92d07e2e22ce5df9c8619bdf0f928b5cda2b8d9b01f89c372a8a",
+    "zh:f4317d5875a079b53fd354c0cf1174f821e279d46fa503881efd5a2250f68e78",
+    "zh:ff888359d1a1fb96042b745707305d5fafddac12ebf22dc91154a5c32a348df3",
   ]
 }
