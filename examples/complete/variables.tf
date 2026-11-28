@@ -1,6 +1,6 @@
 variable "name" {
   description = "The name prefix for the security group resources."
-  default     = "example"
+  default     = "sg-complete-example"
   type        = string
 }
 

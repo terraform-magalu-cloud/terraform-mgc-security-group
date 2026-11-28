@@ -1,20 +1,21 @@
-## [2.0.0](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/compare/v1.4.0...v2.0.0) (2026-03-01)
-
-### ⚠ BREAKING CHANGES
-
-* refactor rules to for_each and enhance input validations
-* The resource `mgc_network_security_groups_rules.this` now uses `for_each`. Existing rules in the state will be recreated unless moved manually. Minimum Terraform version is now 1.11.1.
-
-### Features
-
-* refactor rules to for_each and enhance input validations ([e1e583f](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/commit/e1e583fb41bf313a52c337ffd43f5ccaaf65bb2a))
-* upgrade requirements and refactor rules to for_each ([7d08f1c](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/commit/7d08f1c60360e1678c3902a6005eb5ef06100ef2))
-
 # Changelog
 
 All notable changes to this project will be documented in this file.
 
 All notable changes to this project will be documented in this file.
+
+## [2.1.0](https://github.com/terraform-magalu-cloud/terraform-mgc-security-group/compare/v2.0.1...v2.1.0) (2026-11-28)
+
+### Features
+
+* **provider:** upgrade MagaluCloud/mgc provider requirement to `>= 0.56.0` sem breaking changes
+* **security-group:** suporte ao novo atributo `disable_default_rules` para desativar regras padrão de saída
+* **attachments:** inclusão do recurso `mgc_network_security_groups_attach` e variável `interface_attachments` para vincular interfaces de rede diretamente
+* **rules:** flexibilização dos atributos `port_min` e `port_max` como opcionais para protocolos como `icmp` e `all`, mantendo compatibilidade de chave no state
+* **tests:** implementação de suíte automatizada com `terraform test` cobrindo validações e planejamento via `mock_provider`
+* **ci:** workflow com Gemini Code Assist para revisão técnica automatizada e segura em Pull Requests
+* **ci:** aprimoramento no workflow do Telegram com formatação elegante em HTML e uso de `TELEGRAM_TO`
+* **docs:** automação de badges dinâmicos via target `update-badges` no Makefile espelhando padrão do ecossistema
 
 ## [2.0.1] - 2026-05-20
 

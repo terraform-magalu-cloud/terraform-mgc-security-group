@@ -5,87 +5,100 @@ on:
     types: [published]
   workflow_dispatch:
 
-# Definindo a variável no contexto de ambiente do workflow
-env:
-  THREAD_ID: ${{ secrets.TELEGRAM_THREAD_ID }} # Ou um ID fixo como "123"
-
 jobs:
   notify-telegram:
+    name: Send Release Notification
     runs-on: ubuntu-latest
     steps:
       - name: Send message to Telegram
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TO: ${{ secrets.TELEGRAM_TO }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPOSITORY: ${{ github.repository }}
-          # Usando a sintaxe que você solicitou
-          THREAD_ID: ${{ env.THREAD_ID }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_BODY: ${{ github.event.release.body }}
         run: |
           python3 -m pip install requests
 
-          cat << 'EOF' > sendMsg.py
-          import requests
-          import re
+          python3 - << 'EOF'
           import os
+          import html
+          import requests
 
-          def escape_markdown(text):
-              if not text: return ""
-              escape_chars = r'_*[]()~`>#+-=|{}.!'
-              return re.sub(f'([{re.escape(escape_chars)}])', r'\\\1', text)
+          bot_token = os.getenv("TELEGRAM_TOKEN")
+          chat_id = os.getenv("TELEGRAM_TO")
+          repo = os.getenv("REPOSITORY", "")
+          gh_token = os.getenv("GITHUB_TOKEN")
 
-          # Variáveis de ambiente
-          BOT_TOKEN = os.getenv("TELEGRAM_TOKEN")
-          CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
-          REPO = os.getenv("REPOSITORY")
-          GH_TOKEN = os.getenv("GITHUB_TOKEN")
-          # Captura o THREAD_ID do env do shell
-          THREAD_ID_ENV = os.getenv("THREAD_ID")
+          tag = os.getenv("RELEASE_TAG")
+          rel_name = os.getenv("RELEASE_NAME")
+          url = os.getenv("RELEASE_URL")
+          body = os.getenv("RELEASE_BODY")
 
-          gh_url = f"https://api.github.com/repos/{REPO}/releases/latest"
-          headers = {"Authorization": f"Bearer {GH_TOKEN}"}
+          # Se disparado manualmente via workflow_dispatch ou campos vazios, busca da API
+          if not tag or not url:
+              gh_url = f"https://api.github.com/repos/{repo}/releases/latest"
+              headers = {"Authorization": f"Bearer {gh_token}"}
+              try:
+                  res = requests.get(gh_url, headers=headers, timeout=20)
+                  res.raise_for_status()
+                  rel_data = res.json()
+                  tag = rel_data.get("tag_name", "v?")
+                  rel_name = rel_data.get("name") or tag
+                  url = rel_data.get("html_url", f"https://github.com/{repo}")
+                  body = rel_data.get("body", "Nenhuma nota de release registrada.")
+              except Exception as e:
+                  print(f"Erro ao buscar release na API do GitHub: {e}")
+                  tag = tag or "v?"
+                  rel_name = rel_name or tag
+                  url = url or f"https://github.com/{repo}"
+                  body = body or "Nenhuma nota de release registrada."
+
+          if not body or not body.strip():
+              body = "Sem notas adicionais para esta versão."
+
+          # Truncar o body com elegância mantendo legibilidade
+          max_body_len = 1200
+          if len(body) > max_body_len:
+              body = body[:max_body_len].rstrip() + "\n\n<i>... [veja as notas completas no GitHub]</i>"
+
+          # Sanitizar para modo HTML elegante do Telegram
+          safe_repo = html.escape(repo)
+          safe_tag = html.escape(tag)
+          safe_name = html.escape(rel_name if rel_name and rel_name != tag else "")
+          safe_body = html.escape(body)
+
+          title_line = f"🏷️ <b>Versão:</b> <code>{safe_tag}</code>"
+          if safe_name:
+              title_line += f" — <i>{safe_name}</i>"
+
+          message = (
+              "🚀 <b>NOVA RELEASE PUBLICADA</b>\n"
+              "━━━━━━━━━━━━━━━━━━━━━━\n\n"
+              f"📦 <b>Repositório:</b> <a href=\"https://github.com/{safe_repo}\">{safe_repo}</a>\n"
+              f"{title_line}\n\n"
+              "📋 <b>Changelog / Novidades:</b>\n"
+              f"<blockquote>{safe_body}</blockquote>\n\n"
+              f"🔗 <a href=\"{url}\"><b>Acessar Release no GitHub</b></a>"
+          )
+
+          telegram_url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+          payload = {
+              "chat_id": chat_id,
+              "text": message,
+              "parse_mode": "HTML",
+              "disable_web_page_preview": False
+          }
 
           try:
-              response = requests.get(gh_url, headers=headers)
-              response.raise_for_status()
-              release = response.json()
-
-              tag = release.get("tag_name", "v?")
-              url = release.get("html_url", "")
-              body = release.get("body", "Nenhuma nota de release.")
-
-              body_escaped = escape_markdown(body[:1500] + ("..." if len(body) > 1500 else ""))
-
-              message = (
-                  f"📦 *Nova Release:* `{escape_markdown(tag)}`\n"
-                  f"📁 *Repo:* `{escape_markdown(REPO)}`\n\n"
-                  f"📝 *Release Notes:*\n"
-                  f"{body_escaped}\n\n"
-                  f"🔗 [Visualizar no GitHub]({url})"
-              )
-
-              telegram_url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
-              payload = {
-                  "chat_id": CHAT_ID,
-                  "text": message,
-                  "parse_mode": "MarkdownV2"
-              }
-
-              # Validação do Thread ID (deve ser int para o Telegram)
-              if THREAD_ID_ENV and THREAD_ID_ENV.strip():
-                  try:
-                      payload["message_thread_id"] = int(THREAD_ID_ENV)
-                  except ValueError:
-                      print(f"Aviso: THREAD_ID '{THREAD_ID_ENV}' inválido. Enviando para o chat principal.")
-
-              res = requests.post(telegram_url, json=payload)
-              if res.status_code == 200:
-                  print(f"Notificação enviada com sucesso para a tag {tag}")
+              resp = requests.post(telegram_url, json=payload, timeout=20)
+              if resp.status_code == 200:
+                  print(f"✨ Notificação elegante enviada com sucesso para a tag {tag}!")
               else:
-                  print(f"Erro no Telegram: {res.text}")
-
+                  print(f"Falha ao enviar mensagem ao Telegram: {resp.status_code} - {resp.text}")
           except Exception as e:
-              print(f"Falha crítica: {e}")
+              print(f"Erro de conexão com a API do Telegram: {e}")
           EOF
-
-          python3 sendMsg.py
