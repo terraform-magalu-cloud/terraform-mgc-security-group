@@ -57,7 +57,8 @@ No modules.
 | <a name="output_disable_default_rules"></a> [disable\_default\_rules](#output\_disable\_default\_rules) | Whether default rules were disabled for the security group. |
 | <a name="output_id"></a> [id](#output\_id) | The unique identifier of the security group. |
 | <a name="output_name"></a> [name](#output\_name) | The name of the security group. |
-| <a name="output_rules"></a> [rules](#output\_rules) | The map of rule resources associated with the security group. |
+| <a name="output_rules"></a> [rules](#output\_rules) | The list of rule resources associated with the security group. |
+| <a name="output_rules_by_key"></a> [rules\_by\_key](#output\_rules\_by\_key) | The map of rule resources keyed by their unique identifier. |
 
 ## License
 

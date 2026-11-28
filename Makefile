@@ -57,18 +57,7 @@ pre-commit:
 
 update-badges:
 	@echo "Atualizando versões nos badges em docs/.header.md a partir de version.tf..."
-	@python3 -c '\
-	import re, urllib.parse; \
-	content = open("version.tf").read(); \
-	tf_ver = re.search(r"required_version\s*=\s*\"([^\"]+)\"", content).group(1); \
-	mgc_ver = re.search(r"mgc\s*=\s*\{[^}]*version\s*=\s*\"([^\"]+)\"", content, re.DOTALL).group(1); \
-	tf_encoded = urllib.parse.quote(tf_ver, safe=""); \
-	mgc_encoded = urllib.parse.quote(mgc_ver, safe=""); \
-	header = open("docs/.header.md").read(); \
-	header = re.sub(r"\[!\[Terraform Version\]\([^)]+\)\]", f"[![Terraform Version](https://img.shields.io/badge/Terraform-{tf_encoded}-623CE4.svg?logo=terraform&style=flat-square)]", header); \
-	header = re.sub(r"\[!\[MGC Version\]\([^)]+\)\]", f"[![MGC Version](https://img.shields.io/badge/MGC%20Provider-{mgc_encoded}-0086FF.svg?style=flat-square)]", header); \
-	open("docs/.header.md", "w").write(header); \
-	print(f"-> Badges atualizados com Terraform: {tf_ver} | MGC Provider: {mgc_ver}")'
+	@python3 scripts/update-badges.py
 
 docs: update-badges
 	@echo "Gerando documentação com terraform-docs..."

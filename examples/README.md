@@ -55,6 +55,7 @@ This module is maintained by the community. If you want to contribute, check our
 | <a name="output_id"></a> [id](#output\_id) | The ID of the created security group. |
 | <a name="output_name"></a> [name](#output\_name) | The name of the created security group. |
 | <a name="output_rules"></a> [rules](#output\_rules) | The rules associated with the created security group. |
+| <a name="output_rules_by_key"></a> [rules\_by\_key](#output\_rules\_by\_key) | The map of rules associated with the created security group. |
 
 ## License
 

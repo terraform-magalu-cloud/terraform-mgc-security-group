@@ -114,3 +114,26 @@ run "expect_error_invalid_cidr" {
     var.rules
   ]
 }
+
+
+# 6. Falha esperada: Portas nulas para protocolo TCP
+run "expect_error_missing_ports_tcp" {
+  command = plan
+
+  variables {
+    name = "sg-test-missing-ports"
+    rules = [
+      {
+        description = "TCP without ports"
+        egress      = false
+        ipv         = 4
+        protocol    = "tcp"
+        cidr        = "0.0.0.0/0"
+      }
+    ]
+  }
+
+  expect_failures = [
+    var.rules
+  ]
+}

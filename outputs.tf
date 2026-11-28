@@ -9,7 +9,12 @@ output "id" {
 }
 
 output "rules" {
-  description = "The map of rule resources associated with the security group."
+  description = "The list of rule resources associated with the security group."
+  value       = [for k, v in mgc_network_security_groups_rules.this : v]
+}
+
+output "rules_by_key" {
+  description = "The map of rule resources keyed by their unique identifier."
   value       = mgc_network_security_groups_rules.this
 }
 

@@ -57,18 +57,24 @@ variable "rules" {
     error_message = "O protocolo deve ser 'tcp', 'udp', 'icmp' ou 'all'."
   }
 
-  # 3. Validação de Consistência de Portas
+  # 3. Validação de Consistência de Portas e Obrigatoriedade para TCP/UDP
   validation {
     condition = alltrue([
       for r in var.rules : (
-        (r.port_min == null && r.port_max == null) ? true : (
+        contains(["tcp", "udp"], lower(r.protocol)) ? (
           (r.port_min != null && r.port_max != null) ? (
             r.port_min <= r.port_max && r.port_min >= 0 && r.port_max <= 65535
           ) : false
+          ) : (
+          (r.port_min == null && r.port_max == null) ? true : (
+            (r.port_min != null && r.port_max != null) ? (
+              r.port_min <= r.port_max && r.port_min >= 0 && r.port_max <= 65535
+            ) : false
+          )
         )
       )
     ])
-    error_message = "Quando informadas, a porta mínima não pode ser maior que a máxima e ambas devem estar no intervalo 0-65535."
+    error_message = "Para protocolos 'tcp' e 'udp', 'port_min' e 'port_max' são obrigatórios no intervalo 0-65535. Para 'icmp' ou 'all', as portas são opcionais."
   }
 
   # 4. Validação Básica de Formato CIDR
